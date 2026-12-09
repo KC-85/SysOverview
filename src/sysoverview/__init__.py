@@ -51,7 +51,7 @@ def _format_network_address_family(family: int) -> str:
 
 
 def main() -> None:
-    """Display a snapshot of the laptop's system statistics."""
+    """Display a snapshot of the computer's system statistics."""
     prime_cpu_usage()
     time.sleep(1)
 
@@ -88,18 +88,23 @@ def main() -> None:
     else:
         print(f"CPU temperature: {temperature:.1f}°C")
 
-    print("Physical core temperatures:")
+    print("Physical core temperatures (hardware core IDs):")
     if core_temperatures:
-        for core_temperature in core_temperatures:
+        for core_temperature in sorted(
+            core_temperatures,
+            key=lambda core: (
+                int(core.label[5:]) if core.label[5:].isdigit() else float("inf")
+            ),
+        ):
             print(f"  {core_temperature.label}: {core_temperature.current:.1f}°C")
     else:
         print("  Unavailable")
 
     print(f"Load average: 1 min: {load_1}, 5 min: {load_5}, 15 min: {load_15}")
-    print("Per-core usage:")
+    print("Per-logical-CPU usage:")
 
-    for core_number, core_usage in enumerate(per_core_usage, start=1):
-        print(f"  Core {core_number}: {core_usage}%")
+    for cpu_number, cpu_usage in enumerate(per_core_usage):
+        print(f"  CPU {cpu_number}: {cpu_usage}%")
 
     print("Memory:")
     print(f"  Used: {memory.used / gib:.2f} / {memory.total / gib:.2f} GiB")
